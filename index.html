@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soccer Golf Tournament</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(to bottom, #0a0a23, #1a1a40); color: white; font-family: Arial, sans-serif; }
+    .hero { background: #0a0a23; padding: 4rem 2rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1 class="text-5xl font-bold text-yellow-400 mb-4">Coach John's Soccer Golf Tournament</h1>
+    <p class="text-xl mb-2">54 Spots • $20 on Event Day • Prizes + Fun</p>
+    <p id="spots" class="mb-6">Spots remaining: Loading...</p>
+    <a href="#register" class="mt-6 inline-block bg-yellow-400 text-black px-6 py-3 rounded-xl font-bold text-lg hover:bg-yellow-300">Register Now</a>
+  </section>
+
+  <section id="register" class="p-8 max-w-2xl mx-auto">
+    <h2 class="text-3xl font-bold text-yellow-400 mb-4">Register Your Spot</h2>
+    <form id="regForm" class="space-y-4">
+      <input type="text" id="name" placeholder="Player Name" class="w-full p-3 rounded text-black" required>
+      <input type="email" id="email" placeholder="Parent Email" class="w-full p-3 rounded text-black" required>
+      <select id="age" class="w-full p-3 rounded text-black" required>
+        <option value="">Select Division</option>
+        <option value="U8-U12">U8–U12</option>
+        <option value="U13-U16">U13–U16</option>
+        <option value="Adult">Adult</option>
+      </select>
+      <button type="submit" class="bg-yellow-400 text-black px-6 py-3 rounded-xl font-bold text-lg hover:bg-yellow-300">Submit</button>
+    </form>
+    <p id="thanks" class="hidden mt-4 text-green-400 font-bold">✅ Registration received! Check your email for confirmation.</p>
+  </section>
+
+  <script>
+    const BACKEND_URL = 'YOUR_SCRIPT_URL_HERE';
+
+    async function updateSpots() {
+      try {
+        let res = await fetch(BACKEND_URL + '?mode=count');
+        let data = await res.json();
+        document.getElementById('spots').innerText = `Spots remaining: ${54 - data.count} of 54`;
+      } catch (err) {
+        document.getElementById('spots').innerText = 'Error loading spots';
+      }
+    }
+
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let payload = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        age: document.getElementById('age').value
+      };
+      try {
+        await fetch(BACKEND_URL, { method: 'POST', body: JSON.stringify(payload) });
+        document.getElementById('regForm').reset();
+        document.getElementById('thanks').classList.remove('hidden');
+        updateSpots();
+      } catch (err) {
+        alert('Error submitting registration');
+      }
+    });
+
+    updateSpots();
+  </script>
+</body>
+</html>
